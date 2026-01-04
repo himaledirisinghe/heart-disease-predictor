@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heart Disease Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            padding: 20px;
+        }
+        h2 {
+            color: #444;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .input-group label {
+            font-weight: bold;
+            margin-right: 10px;
+            width: 200px; /* Set a fixed width for the labels */
+        }
+        .input-group input, .input-group select {
+            flex-grow: 1;
+            padding: 10px;
+        }
+        button {
+            background-color: #008CBA;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        #error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Heart Disease Prediction</h2>
+
+        <div class="input-group">
+            <label for="age">Age:</label>
+            <input type="number" id="age" name="age">
+        </div>
+
+        <div class="input-group">
+            <label for="sex">Sex:</label>
+            <select id="sex" name="sex">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="smoking">Is Smoking:</label>
+            <select id="smoking" name="smoking" onchange="toggleCigsInput(this.value)">
+                <option value="YES">Yes</option>
+                <option value="NO">No</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="cigs">Cigs Per Day:</label>
+            <input type="number" id="cigs" name="cigs">
+        </div>
+
+        <div class="input-group">
+            <label for="pressure">Pressure:</label>
+            <select id="pressure" name="pressure">
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="chol">Total Chol:</label>
+            <input type="number" id="chol" name="chol">
+        </div>
+
+        <div class="input-group">
+            <label for="bmi">BMI:</label>
+            <input type="number" id="bmi" name="bmi">
+        </div>
+
+        <div class="input-group">
+            <label for="sugar">Fasting Blood Sugar:</label>
+            <input type="number" id="sugar" name="sugar">
+        </div>
+
+        <button type="button" onclick="sendPostRequest()">Predict</button>
+
+        <p id="error"></p>
+        <p id="result"></p>
+    </div>
+
+    <script>
+    function toggleCigsInput(value) {
+        var cigsInput = document.getElementById("cigs");
+        if (value === "NO") {
+            cigsInput.value = 0;
+            cigsInput.disabled = true;
+        } else {
+            cigsInput.value = "";
+            cigsInput.disabled = false;
+        }
+    }
+
+    function sendPostRequest() {
+        var smoking = document.getElementById("smoking").value;
+        var cigs = document.getElementById("cigs").value;
+        var errorElement = document.getElementById("error");
+
+        if (smoking === "YES" && cigs <= 0) {
+            errorElement.innerHTML = 'Please enter a number greater than 0 for "Cigs per day"';
+            return;
+        }
+
+        errorElement.innerHTML = '';
+
+        var xhr = new XMLHttpRequest();
+        var url = "http://127.0.0.1:5000/predict"; // replace with your API URL
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                var json = JSON.parse(xhr.responseText);
+                document.getElementById("result").innerHTML = 'Probability of Heart Disease: ' + (json.probability * 100).toFixed(2) + '%';
+            }
+        };
+        var data = JSON.stringify({
+            "AGE": document.getElementById("age").value,
+            "SEX": document.getElementById("sex").value,
+            "IS_SMOKING": smoking,
+            "CIGS PER DAY": cigs,
+            "PRESURER": document.getElementById("pressure").value,
+            "TOTAL CHOL": document.getElementById("chol").value,
+            "BMI": document.getElementById("bmi").value,
+            "FASTING BLOOD SUGAR": document.getElementById("sugar").value
+        });
+        xhr.send(data);
+    }
+    </script>
+</body>
+</html>
